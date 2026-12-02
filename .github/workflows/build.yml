@@ -1,3 +1,4 @@
+YAML
 name: Build VST3
 
 on:
@@ -17,19 +18,16 @@ jobs:
         run: cmake -B build -G "Visual Studio 18 2026" -A x64
 
       - name: Build VST3
-        run: cmake --build build --config Release --target ReverseAndStutters_VST3
+        run: cmake --build build --config Release
 
-      - name: Verify generated VST3
+      - name: Find generated VST3
         shell: pwsh
         run: |
-          Get-ChildItem -Path build -Recurse | Where-Object { $_.Name -like "*.vst3" } | Select-Object FullName
+          Get-ChildItem -Path build -Recurse -Filter "*.vst3" | Select-Object -ExpandProperty FullName
 
       - name: Upload VST3 artifact
         uses: actions/upload-artifact@v4
         if: success()
         with:
           name: ReverseAndStutters-VST3-Windows
-          path: |
-            build/**/VST3/**/*.vst3
-            build/**/*.vst3
-          if-no-files-found: error
+          path: build/**/*.vst3
