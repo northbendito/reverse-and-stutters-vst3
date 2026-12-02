@@ -17,12 +17,16 @@ jobs:
         run: cmake -B build -G "Visual Studio 18 2026" -A x64
 
       - name: Build VST3
-        run: cmake --build build --config Release --target ReverseAndStutters_VST3
+        run: cmake --build build --config Release
+
+      - name: Locate built VST3
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path build -Filter "*.vst3" -Recurse | Select-Object -ExpandProperty FullName
 
       - name: Upload VST3 artifact
         uses: actions/upload-artifact@v4
         if: success()
         with:
           name: ReverseAndStutters-VST3-Windows
-          path: |
-            "build/ReverseAndStutters_artefacts/Release/VST3/Reverse & Stutters.vst3"
+          path: build/**/*.vst3
