@@ -13,15 +13,29 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      - name: Configure CMake
-        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+      - name: Install Visual Studio 2022 C++ tools
+        run: |
+          vs_installer.exe --installPath "C:\Program Files\Microsoft Visual Studio\2022\Community" --add Microsoft.VisualStudio.Workload.NativeDesktop --includeRecommended --passive --norestart
+        shell: cmd
+        continue-on-error: true
+
+      - name: Setup VS Developer Environment & Configure CMake
+        shell: pwsh
+        run: |
+          $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vsWhere) {
+            $vsPath = & $vsWhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+            Write-Host "VS Path found: $vsPath"
+          }
+          cmake -B build -G "Visual Studio 17 2022" -A x64
 
       - name: Build VST3
-        run: cmake --build build --config Release --target ReverseAndStutters_VST3 -- /v:minimal
+        run: cmake --build build --config Release --target ReverseAndStutters_VST3
 
       - name: Upload VST3 artifact
         uses: actions/upload-artifact@v4
         if: success()
         with:
           name: ReverseAndStutters-VST3-Windows
-          path: build/ReverseAndStutters_artefacts/Release/VST3/Reverse & Stutters.vst3
+          path: |
+            "build/ReverseAndStutters_artefacts/Release/VST3/Reverse & Stutters.vst3"
